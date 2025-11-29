@@ -1,0 +1,138 @@
+{
+    "type": "object",
+    "properties": {
+        "networks": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/Network"},
+            "minItems": 0
+        },
+        "provider": {"$ref": "#/definitions/Provider"},
+        "addresses": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/Address"},
+            "minItems": 0
+        },
+        "group_affiliations": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/GroupAffiliation"},
+            "minItems": 0
+        },
+        "hospital_affiliations": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/HospitalAffiliation"},
+            "minItems": 0
+        },
+        "specialties": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/Specialty"},
+            "minItems": 0
+        }
+    },
+    "required": ["networks", "provider"],
+    "definitions": {
+        "Network": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "tier": {"type": ["string", "null"]}
+            },
+            "required": ["name"]
+        },
+        "Provider": {
+            "type": "object",
+            "properties": {
+                "unparsed_name": {"type": "string"},
+                "gender": {"type": ["string", "null"], "enum": ["M", "F", "O", "U", null]},
+                "provider_type": {
+                    "type": "string",
+                    "enum": ["individual", "organization"]
+                },
+                "npi": {"type": ["string", "null"], "pattern": "^[0-9]{10}$"},
+                "license_number": {"type": ["string", "null"]},
+                "facility_name": {"type": ["string", "null"]},
+                "first_name": {"type": ["string", "null"]},
+                "middle_name": {"type": ["string", "null"]},
+                "last_name": {"type": ["string", "null"]},
+                "title": {"type": ["string", "null"]},
+                "suffix": {"type": ["string", "null"]},
+                "rating": {"$ref": "#/definitions/Rating"}
+            },
+            "required": ["unparsed_name", "provider_type"]
+        },
+        "Address": {
+            "type": "object",
+            "properties": {
+                "street_line_1": {"type": "string"},
+                "street_line_2": {"type": ["string", "null"]},
+                "city": {"type": "string"},
+                "state": {"type": "string"},
+                "zip": {
+                    "type": "string",
+                    "pattern": "^[0-9]{5}$"
+                },
+                "office_name": {"type": ["string", "null"]},
+                "address_string": {"type": "string"},
+                "phones": {
+                    "type": "array",
+                    "items": {"$ref": "#/definitions/Phone"},
+                    "minItems": 0
+                },
+                "languages": {
+                    "type": "array",
+                    "items": {"$ref": "#/definitions/Language"},
+                    "minItems": 0
+                },
+                "pcp": {"type": ["boolean", "null"]},
+                "pcp_id": {"type": ["string", "null"]},
+                "accepting_new_patients": {"type": ["boolean", "null"]},
+                "external_id": {"type": ["string", "null"]}
+            },
+            "required": ["street_line_1", "city", "state", "zip", "address_string"]
+        },
+        "Rating": {
+            "type": "object",
+            "properties": {
+                "score": {"type": ["number", "null"]},
+                "scale": {"type": ["number", "null"]}
+            },
+            "required": []
+        },
+        "Phone": {
+            "type": "object",
+            "properties": {
+                "type": {"type": "string", "enum": ["phone", "fax"]},
+                "value": {"type": "string"}
+            },
+            "required": ["type", "value"]
+        },
+        "Language": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string", "enum": ["primary", "secondary"]}
+            },
+            "required": ["name", "type"]
+        },
+        "GroupAffiliation": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"}
+            },
+            "required": ["name"]
+        },
+        "HospitalAffiliation": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"}
+            },
+            "required": ["name"]
+        },
+        "Specialty": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"}
+            },
+            "required": ["name"]
+        }
+    }
+}

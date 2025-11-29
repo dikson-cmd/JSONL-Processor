@@ -1,0 +1,60 @@
+name: Build Windows Executable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flet==0.28.2 pyinstaller pillow
+
+      - name: Build Windows executable
+        run: |
+          flet pack main.py --add-data "schema.json;." --name "QA-JSONL-Tool"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QA-JSONL-Tool-Windows
+          path: dist/QA-JSONL-Tool.exe
+
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flet==0.28.2 pyinstaller pillow
+
+      - name: Build macOS app
+        run: |
+          flet pack main.py --add-data "schema.json:." --name "QA-JSONL-Tool"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QA-JSONL-Tool-macOS
+          path: dist/QA-JSONL-Tool.app
