@@ -1,10 +1,10 @@
-name: Build Windows Executable
+name: Build Desktop Apps
 
 on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:  # Allow manual trigger
+  workflow_dispatch:
 
 jobs:
   build-windows:
@@ -53,8 +53,58 @@ jobs:
         run: |
           flet pack main.py --add-data "schema.json:." --name "QA-JSONL-Tool"
 
+      - name: Zip macOS app
+        run: |
+          cd dist && zip -r QA-JSONL-Tool-macOS.zip QA-JSONL-Tool.app
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: QA-JSONL-Tool-macOS
-          path: dist/QA-JSONL-Tool.app
+          path: dist/QA-JSONL-Tool-macOS.zip
+
+  release:
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: QA-JSONL-Tool-Windows
+          path: artifacts/windows
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: QA-JSONL-Tool-macOS
+          path: artifacts/macos
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: QA JSONL Tool ${{ github.ref_name }}
+          body: |
+            ## QA JSONL Tool ${{ github.ref_name }}
+
+            Desktop application for searching large JSONL files and comparing provider datasets.
+
+            ### Downloads
+            - **Windows**: `QA-JSONL-Tool.exe`
+            - **macOS**: `QA-JSONL-Tool-macOS.zip` (extract and run the .app)
+
+            ### Features
+            - Schema-aware field autocomplete
+            - Streaming search for large files (GB+)
+            - Collapsible JSON viewer with syntax highlighting
+            - Drop checker to compare dataset versions
+            - CSV export
+          files: |
+            artifacts/windows/QA-JSONL-Tool.exe
+            artifacts/macos/QA-JSONL-Tool-macOS.zip
+          draft: false
+          prerelease: false
